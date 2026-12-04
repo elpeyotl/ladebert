@@ -1,0 +1,29 @@
+# Ladebert
+
+> Ladebert ist eine kostenlose Open-Source-Desktop-App für macOS (Apple Silicon) und Windows. Sie lädt Hörspiele, Kinderlieder und Spotify-Playlists als MP3 und schreibt sie direkt auf die SD-Karte des Hörbert, verteilt auf dessen neun Tasten. Die MP3s funktionieren auch für den Kreativ-Tonie und andere Kinder-Player ohne Display.
+
+Ladebert wurde von Chris, einem Vater und Entwickler aus Zürich, für den Hörbert seines Sohnes gebaut. MP3s zum Kaufen sind kaum noch erhältlich, CD-Laufwerke selten geworden, und Streaming bedeutet für Kinder meist wieder einen Bildschirm. Ladebert bringt Inhalte zurück auf Kinder-Player ohne Display.
+
+## Was Ladebert kann
+
+- YouTube nach Hörspielen, Kinderliedern und Geschichten durchsuchen und als MP3 laden
+- Spotify-Playlists importieren: Ladebert sucht die passenden Titel und lädt sie als MP3
+- Hörbert-Manager: Titel per Drag & Drop auf die neun Hörbert-Tasten verteilen
+- Direkt auf die Hörbert-SD-Karte schreiben, mit automatischer Umwandlung ins passende Format, Speicherplatz-Anzeige und Auswerfen
+- Für den Kreativ-Tonie: MP3s laden und danach über die mytonies-App oder -Website hochladen (Ladebert schreibt nicht direkt auf die Toniebox)
+
+## Fakten
+
+- Preis: gratis, kein Konto nötig (nur für den Spotify-Import ist eine Spotify-Anmeldung nötig)
+- Systeme: macOS mit Apple-Chip (M1 oder neuer), Windows
+- Sprache der Website: Deutsch
+- Quellcode: öffentlich auf GitHub
+- Ladebert ist ein unabhängiges Projekt und steht in keiner Verbindung zu hörbert oder tonies.
+- Rechtlicher Hinweis: Ladebert kann auch urheberrechtlich geschützte Inhalte herunterladen; das ist eine rechtliche Grauzone. Die Nutzung erfolgt auf eigene Verantwortung.
+
+## Links
+
+- [Website](https://www.ladebert.app/)
+- [Download (neueste Version, macOS und Windows)](https://github.com/elpeyotl/ladebert/releases/latest)
+- [Quellcode auf GitHub](https://github.com/elpeyotl/ladebert)
+- [Fehler melden und Kontakt](https://github.com/elpeyotl/ladebert/issues)
