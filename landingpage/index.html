@@ -1,1098 +1,402 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ladebert – MP3s für deinen Hörbert</title>
-  <meta name="description" content="Ladebert lädt YouTube-Audio als MP3 auf deine Hörbert SD-Karte. Für Eltern die ihren Kindern einen Hörbert statt ein Smartphone geben wollen." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,600&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #111110;
-      --bg-card: #1a1a18;
-      --bg-elevated: #222220;
-      --bg-warm: #1e1d1a;
-      --mint: #5ec4b0;
-      --mint-light: #7dd4c4;
-      --mint-dim: rgba(94, 196, 176, 0.15);
-      --amber: #e8a020;
-      --amber-light: #f5c04a;
-      --text: #e8e4dc;
-      --text-muted: #a3a3a3;
-      --text-faint: #737373;
-      --rust: #c4542a;
-      --border: rgba(255,255,255,0.08);
-      --border-light: rgba(255,255,255,0.12);
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 16px;
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
-
-    /* ── Nav ── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      padding: 16px 40px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(17, 17, 16, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .logo-mark {
-      width: 36px; height: 36px;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-
-    .logo-text {
-      font-family: 'Fraunces', serif;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.5px;
-    }
-
-    .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn-coffee {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--amber);
-      color: var(--bg);
-      padding: 9px 18px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      text-decoration: none;
-      transition: background 0.2s, transform 0.1s;
-    }
-    .btn-coffee:hover { background: var(--amber-light); transform: translateY(-1px); }
-
-    .btn-outline {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      border: 1.5px solid var(--border-light);
-      color: var(--text-muted);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-weight: 500;
-      font-size: 14px;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-    .btn-outline:hover { border-color: var(--text-muted); color: var(--text); }
-
-    /* ── Hero ── */
-    .hero {
-      padding: 140px 40px 80px;
-      max-width: 1100px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 60px;
-      align-items: center;
-    }
-
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--mint-dim);
-      color: var(--mint);
-      padding: 5px 14px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 24px;
-      border: 1px solid rgba(94, 196, 176, 0.2);
-    }
-
-    .hero-title {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(40px, 5vw, 58px);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: -2px;
-      margin-bottom: 24px;
-    }
-
-    .hero-title em {
-      font-style: italic;
-      color: var(--mint);
-    }
-
-    .hero-desc {
-      font-size: 17px;
-      color: var(--text-muted);
-      line-height: 1.7;
-      margin-bottom: 36px;
-      max-width: 480px;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .btn-download {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--mint);
-      color: var(--bg);
-      padding: 14px 28px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 16px;
-      text-decoration: none;
-      transition: background 0.2s, transform 0.15s;
-    }
-    .btn-download:hover { background: var(--mint-light); transform: translateY(-2px); }
-
-    .hero-note {
-      font-size: 12px;
-      color: var(--text-faint);
-      margin-top: 12px;
-    }
-
-    /* Hero screenshot */
-    .hero-visual {
-      position: relative;
-    }
-
-    .hero-screenshot {
-      width: 100%;
-      border-radius: 12px;
-      box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px var(--border);
-    }
-
-    .floating-badge {
-      position: absolute;
-      bottom: -16px;
-      right: -16px;
-      background: var(--mint);
-      color: var(--bg);
-      border-radius: 12px;
-      padding: 12px 16px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(94, 196, 176, 0.3);
-      animation: float 3s ease-in-out infinite;
-    }
-
-    .floating-badge span {
-      display: block;
-      font-size: 20px;
-      font-family: 'Fraunces', serif;
-      font-weight: 700;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    /* ── Screenshots carousel ── */
-    .screenshots {
-      padding: 80px 40px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .screenshots-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      margin-top: 48px;
-    }
-
-    .screenshot-card {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      transition: transform 0.3s, box-shadow 0.3s;
-    }
-
-    .screenshot-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    }
-
-    .screenshot-card img {
-      width: 100%;
-      display: block;
-    }
-
-    .screenshot-label {
-      position: absolute;
-      bottom: 0;
-      left: 0; right: 0;
-      padding: 16px 20px;
-      background: linear-gradient(transparent, rgba(0,0,0,0.8));
-      font-size: 14px;
-      font-weight: 500;
-      color: rgba(255,255,255,0.9);
-    }
-
-    /* ── Story section ── */
-    .story {
-      background: var(--bg-warm);
-      padding: 100px 40px;
-      position: relative;
-      overflow: hidden;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .story::before {
-      content: '\201C';
-      position: absolute;
-      top: -20px;
-      left: 40px;
-      font-size: 240px;
-      font-family: 'Fraunces', serif;
-      color: rgba(255,255,255,0.03);
-      line-height: 1;
-      pointer-events: none;
-    }
-
-    .story-inner {
-      max-width: 760px;
-      margin: 0 auto;
-      position: relative;
-    }
-
-    .story-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--mint);
-      margin-bottom: 32px;
-    }
-
-    .story-text {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(22px, 3vw, 30px);
-      font-weight: 300;
-      color: rgba(255,255,255,0.85);
-      line-height: 1.55;
-    }
-
-    .story-text strong {
-      font-weight: 600;
-      color: #fff;
-    }
-
-    .story-text em {
-      font-style: italic;
-      color: var(--mint);
-    }
-
-    .story-author {
-      margin-top: 40px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .author-avatar {
-      width: 48px; height: 48px;
-      border-radius: 50%;
-      background: var(--bg-elevated);
-      border: 2px solid var(--border-light);
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Fraunces', serif;
-      font-size: 20px;
-      color: var(--mint);
-    }
-
-    .author-info { color: var(--text-faint); font-size: 14px; }
-    .author-name { color: var(--text); font-weight: 600; font-size: 15px; }
-
-    /* ── Features ── */
-    .features {
-      padding: 100px 40px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .section-eyebrow {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--mint);
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(32px, 4vw, 48px);
-      font-weight: 600;
-      letter-spacing: -1.5px;
-      line-height: 1.15;
-      margin-bottom: 60px;
-      max-width: 600px;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 2px;
-    }
-
-    .feature-card {
-      background: var(--bg-card);
-      padding: 36px 32px;
-      transition: background 0.2s;
-      border: 1px solid var(--border);
-    }
-
-    .feature-card:hover { background: var(--bg-elevated); }
-    .feature-card:first-child { border-radius: 16px 0 0 16px; }
-    .feature-card:last-child { border-radius: 0 16px 16px 0; }
-
-    .feature-icon {
-      width: 48px; height: 48px;
-      background: var(--mint-dim);
-      border: 1px solid rgba(94, 196, 176, 0.2);
-      border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 24px;
-      font-size: 22px;
-    }
-
-    .feature-title {
-      font-family: 'Fraunces', serif;
-      font-size: 22px;
-      font-weight: 600;
-      margin-bottom: 12px;
-      letter-spacing: -0.5px;
-    }
-
-    .feature-desc {
-      color: var(--text-muted);
-      font-size: 15px;
-      line-height: 1.65;
-    }
-
-    /* ── How it works ── */
-    .how {
-      background: var(--bg-card);
-      padding: 100px 40px;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .how-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 40px;
-      margin-top: 60px;
-    }
-
-    .step {
-      position: relative;
-    }
-
-    .step::after {
-      content: '\2192';
-      position: absolute;
-      top: 20px;
-      right: -24px;
-      color: var(--text-faint);
-      font-size: 20px;
-    }
-
-    .step:last-child::after { display: none; }
-
-    .step-num {
-      width: 44px; height: 44px;
-      border-radius: 12px;
-      background: var(--mint);
-      color: var(--bg);
-      font-family: 'Fraunces', serif;
-      font-size: 20px;
-      font-weight: 700;
-      display: flex; align-items: center; justify-content: center;
-      margin-bottom: 20px;
-    }
-
-    .step-title {
-      font-family: 'Fraunces', serif;
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: -0.3px;
-    }
-
-    .step-desc {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    /* ── Legal note ── */
-    .legal {
-      padding: 60px 40px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .legal-card {
-      background: rgba(196, 84, 42, 0.08);
-      border: 1px solid rgba(196, 84, 42, 0.25);
-      border-radius: 16px;
-      padding: 36px 40px;
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .legal-icon {
-      font-size: 28px;
-      margin-top: 2px;
-    }
-
-    .legal-title {
-      font-family: 'Fraunces', serif;
-      font-size: 20px;
-      font-weight: 600;
-      margin-bottom: 10px;
-      color: #e07050;
-    }
-
-    .legal-text {
-      font-size: 15px;
-      color: var(--text-muted);
-      line-height: 1.7;
-    }
-
-    .legal-text strong { color: var(--text); }
-
-    /* ── CTA ── */
-    .cta {
-      padding: 100px 40px;
-      text-align: center;
-      background: var(--bg-warm);
-      position: relative;
-      overflow: hidden;
-      border-top: 1px solid var(--border);
-    }
-
-    .cta::before {
-      content: 'Ladebert';
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Fraunces', serif;
-      font-size: 280px;
-      font-weight: 700;
-      color: rgba(255,255,255,0.02);
-      pointer-events: none;
-      letter-spacing: -10px;
-      white-space: nowrap;
-    }
-
-    .cta-title {
-      font-family: 'Fraunces', serif;
-      font-size: clamp(36px, 5vw, 60px);
-      font-weight: 600;
-      color: #fff;
-      line-height: 1.1;
-      letter-spacing: -2px;
-      margin-bottom: 16px;
-      position: relative;
-    }
-
-    .cta-sub {
-      color: var(--text-faint);
-      font-size: 18px;
-      margin-bottom: 40px;
-      position: relative;
-    }
-
-    .cta-actions {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-      position: relative;
-    }
-
-    .btn-download-large {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--mint);
-      color: var(--bg);
-      padding: 16px 32px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 17px;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-    .btn-download-large:hover { background: var(--mint-light); transform: translateY(-2px); }
-
-    .btn-coffee-large {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: transparent;
-      color: var(--text-muted);
-      border: 1.5px solid var(--border-light);
-      padding: 15px 28px;
-      border-radius: 12px;
-      font-weight: 500;
-      font-size: 16px;
-      text-decoration: none;
-      transition: all 0.2s;
-    }
-    .btn-coffee-large:hover { border-color: var(--text-muted); color: var(--text); }
-
-    /* ── Footer ── */
-    footer {
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      padding: 32px 40px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .footer-logo {
-      font-family: 'Fraunces', serif;
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text-faint);
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 24px;
-    }
-
-    .footer-links a {
-      font-size: 13px;
-      color: var(--text-faint);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .footer-links a:hover { color: var(--text-muted); }
-
-    /* ── Changelog ── */
-    .changelog {
-      padding: 100px 40px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .changelog-entry {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px 40px;
-    }
-
-    .changelog-version {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .version-badge {
-      background: var(--mint);
-      color: var(--bg);
-      padding: 4px 12px;
-      border-radius: 6px;
-      font-family: 'DM Mono', monospace;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .version-date {
-      color: var(--text-faint);
-      font-size: 14px;
-    }
-
-    .changelog-summary {
-      color: var(--text-muted);
-      font-size: 16px;
-      margin-bottom: 24px;
-    }
-
-    .changelog-details {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-
-    .changelog-group h4 {
-      font-family: 'Fraunces', serif;
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text);
-    }
-
-    .changelog-group ul {
-      list-style: none;
-      padding: 0;
-    }
-
-    .changelog-group li {
-      font-size: 14px;
-      color: var(--text-muted);
-      padding: 3px 0;
-      padding-left: 16px;
-      position: relative;
-    }
-
-    .changelog-group li::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 11px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--mint);
-      opacity: 0.5;
-    }
-
-    /* ── Install hint ── */
-    .install-hint {
-      margin-top: 8px;
-    }
-
-    .install-cmd {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-light);
-      border-radius: 8px;
-      padding: 8px 14px;
-      margin-top: 8px;
-      font-family: 'DM Mono', monospace;
-      font-size: 13px;
-      color: var(--mint);
-    }
-
-    .copy-btn {
-      background: none;
-      border: none;
-      color: var(--text-faint);
-      cursor: pointer;
-      padding: 2px;
-      border-radius: 4px;
-      transition: color 0.2s;
-      display: flex;
-    }
-    .copy-btn:hover { color: var(--text); }
-
-    /* ── Scroll animations ── */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: none;
-    }
-
-    /* ── Mobile ── */
-    @media (max-width: 768px) {
-      nav { padding: 14px 20px; }
-      .nav-logo .logo-text { display: none; }
-
-      .hero {
-        grid-template-columns: 1fr;
-        padding: 120px 20px 60px;
-        gap: 48px;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ladebert – Hörspiele &amp; Lieder als MP3 für Hörbert und Kreativ-Tonie</title>
+  <meta name="description" content="Gratis-App für Mac und Windows: Hörspiele, Kinderlieder und Spotify-Playlists als MP3 laden und direkt auf die Hörbert-SD-Karte schreiben. Auch für den Kreativ-Tonie.">
+  <link rel="canonical" href="https://www.ladebert.app/">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#FFF8EA">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_CH">
+  <meta property="og:site_name" content="Ladebert">
+  <meta property="og:url" content="https://www.ladebert.app/">
+  <meta property="og:title" content="Ladebert – Hörspiele rauf. Bildschirm aus.">
+  <meta property="og:description" content="Gratis-App, die Hörspiele, Kinderlieder und Spotify-Playlists als MP3 auf den Hörbert bringt. Auch für den Kreativ-Tonie.">
+  <meta property="og:image" content="https://www.ladebert.app/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Illustration: Ein Kind sitzt auf dem Teppich und hört Musik aus einer kleinen Holzbox">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ladebert – Hörspiele rauf. Bildschirm aus.">
+  <meta name="twitter:description" content="Gratis-App, die Hörspiele, Kinderlieder und Spotify-Playlists als MP3 auf den Hörbert bringt.">
+  <meta name="twitter:image" content="https://www.ladebert.app/og-image.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="/img/hero-1400.webp" imagesrcset="/img/hero-800.webp 800w, /img/hero-1400.webp 1400w, /img/hero-2200.webp 2200w" imagesizes="(max-width: 1180px) 100vw, 1100px">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://www.ladebert.app/#app",
+        "name": "Ladebert",
+        "url": "https://www.ladebert.app/",
+        "description": "Desktop-App, die Hörspiele, Kinderlieder und Spotify-Playlists als MP3 lädt und direkt auf die SD-Karte des Hörbert schreibt, verteilt auf die neun Tasten. Die MP3s funktionieren auch für den Kreativ-Tonie und andere Kinder-Player ohne Display.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "macOS (Apple Silicon), Windows",
+        "inLanguage": "de",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CHF" },
+        "downloadUrl": "https://github.com/elpeyotl/ladebert/releases/latest",
+        "image": "https://www.ladebert.app/og-image.jpg",
+        "screenshot": "https://www.ladebert.app/img/app-hoerbert-1100.webp",
+        "featureList": [
+          "YouTube-Suche nach Hörspielen, Kinderliedern und Geschichten",
+          "Import von Spotify-Playlists",
+          "Tasten-Manager für die neun Hörbert-Tasten per Drag & Drop",
+          "Direktes Schreiben auf die SD-Karte mit automatischer WAV-Umwandlung",
+          "MP3-Export für Kreativ-Tonie und andere Player"
+        ],
+        "author": { "@type": "Person", "name": "Chris", "url": "https://github.com/elpeyotl" },
+        "sameAs": ["https://github.com/elpeyotl/ladebert"]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.ladebert.app/#faq",
+        "mainEntity": [
+          { "@type": "Question", "name": "Wie bekomme ich neue MP3s auf den Hörbert?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Mit Ladebert suchst du Hörspiele und Lieder auf YouTube oder importierst eine Spotify-Playlist. Dann ziehst du die Titel auf die neun Hörbert-Tasten, und ein Klick schreibt alles in der richtigen Ordnerstruktur auf die SD-Karte. Die Umwandlung ins passende Format macht Ladebert automatisch." } },
+          { "@type": "Question", "name": "Funktioniert Ladebert mit der Toniebox?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Ja, für den Kreativ-Tonie. Ladebert lädt die MP3s auf deinen Computer, hochladen tust du sie danach wie gewohnt über die mytonies-App oder die mytonies-Website. Direkt auf die Toniebox schreibt Ladebert nicht. Die MP3s funktionieren auch mit jedem anderen Player, der MP3s abspielt." } },
+          { "@type": "Question", "name": "Kostet Ladebert etwas? Brauche ich ein Konto?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Nein. Ladebert ist gratis und Open Source, und es braucht kein Konto. Nur für den Import von Spotify-Playlists meldest du dich bei Spotify an." } },
+          { "@type": "Question", "name": "Für welche Computer gibt es Ladebert?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Für Macs mit Apple-Chip (M1 oder neuer) und für Windows-PCs. Alles, was zum Laden und Umwandeln nötig ist, ist bereits in der App enthalten." } },
+          { "@type": "Question", "name": "Mein Mac warnt beim ersten Öffnen. Was tun?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Falls macOS meldet, dass Ladebert nicht überprüft werden konnte: Öffne die Systemeinstellungen, gehe zu Datenschutz & Sicherheit und klicke bei Ladebert auf «Dennoch öffnen». Danach startet die App normal." } },
+          { "@type": "Question", "name": "Ist das legal?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Ehrlich gesagt: Es ist eine Grauzone. Ladebert kann auch urheberrechtlich geschützte Inhalte herunterladen. Ich verdiene nichts daran. Nutze Ladebert auf eigene Verantwortung, und kauf die Hörspiele, die ihr liebt, direkt beim Verlag oder Label, wo immer das geht." } }
+        ]
       }
+    ]
+  }
+  </script>
 
-      .screenshots-grid { grid-template-columns: 1fr; }
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --paper: #FFF8EA; --ink: #1D1B4C; --red: #C7381F; --red-dark: #8A2312;
+      --blue: #2450B8; --blue-dark: #16337A; --yellow: #FFC93C; --white: #FFFFFF;
+      --display: 'Fredoka', 'Nunito', system-ui, sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; font-size: 19px; line-height: 1.55; overflow-x: hidden; }
+    img { max-width: 100%; height: auto; display: block; }
+    a { color: var(--ink); }
+    a:hover { color: var(--blue); }
+    h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.05; margin: 0; }
+    p { margin: 0; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .narrow { max-width: 1000px; }
+    .skip { position: absolute; left: -9999px; }
+    .skip:focus { left: 16px; top: 16px; background: var(--ink); color: var(--paper); padding: 8px 16px; border-radius: 8px; z-index: 10; }
 
-      .features-grid { grid-template-columns: 1fr; }
-      .feature-card:first-child { border-radius: 16px 16px 0 0; }
-      .feature-card:last-child { border-radius: 0 0 16px 16px; }
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 30px; border-radius: 999px; font-weight: 800; font-size: 18px; text-decoration: none; color: var(--white); transition: transform .12s ease, box-shadow .12s ease; }
+    .btn:hover { color: var(--white); transform: translateY(2px); }
+    .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .btn-red { background: var(--red); box-shadow: 0 6px 0 var(--red-dark); }
+    .btn-red:hover { box-shadow: 0 4px 0 var(--red-dark); }
+    .btn-blue { background: var(--blue); box-shadow: 0 6px 0 var(--blue-dark); }
+    .btn-blue:hover { box-shadow: 0 4px 0 var(--blue-dark); }
+    .btn-ink { background: var(--ink); min-height: 48px; padding: 0 22px; font-size: 16px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
 
-      .steps { grid-template-columns: 1fr 1fr; }
-      .step::after { display: none; }
+    /* Header */
+    .site-header { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-top: 20px; padding-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+    .brand img { width: 48px; height: 48px; border-radius: 12px; transform: rotate(-6deg); }
+    .brand span { font-family: var(--display); font-weight: 700; font-size: 28px; }
+    .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-weight: 600; font-size: 17px; }
+    .site-nav a:not(.btn) { text-decoration: none; }
 
-      .legal-card { grid-template-columns: 1fr; }
+    /* Hero */
+    .hero { position: relative; text-align: center; padding-top: 48px; padding-bottom: 96px; }
+    .blob { position: absolute; z-index: -1; }
+    .blob-1 { left: 1%; top: 30px; width: 150px; height: 150px; background: var(--yellow); border-radius: 62% 38% 55% 45% / 48% 60% 40% 52%; }
+    .blob-2 { right: 3%; top: 110px; width: 110px; height: 110px; background: var(--red); border-radius: 40% 60% 45% 55% / 60% 40% 60% 40%; }
+    .blob-3 { right: 14%; top: 330px; width: 56px; height: 56px; background: var(--blue); border-radius: 50%; }
+    .hero h1 { font-size: clamp(48px, 8vw, 88px); letter-spacing: -1.5px; max-width: 12em; margin: 0 auto 20px; }
+    .squiggle { display: block; margin: 0 auto 28px; width: 320px; max-width: 70%; height: auto; }
+    .hero .lead { font-size: clamp(19px, 2.2vw, 23px); max-width: 32em; margin: 0 auto 36px; }
+    .hero-meta { margin-top: 22px; font-size: 16px; font-weight: 600; }
+    .hero-art { margin: 56px auto 0; width: 100%; max-width: 1100px; border-radius: 32px; }
 
-      .story, .features, .how, .legal, .cta, .screenshots { padding: 60px 20px; }
-      footer { flex-direction: column; gap: 16px; text-align: center; }
+    /* Story */
+    .story { background: var(--blue); color: var(--paper); padding: 96px 0; }
+    .story h2 { font-size: clamp(38px, 5vw, 56px); margin-bottom: 44px; }
+    .story-row { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; }
+    .story-portrait { flex: 0 0 180px; width: 180px; height: 180px; clip-path: circle(44%); transform: scale(1.12); }
+    .bubble { flex: 1 1 520px; min-width: 0; background: var(--paper); color: var(--ink); border-radius: 28px 28px 28px 6px; padding: clamp(28px, 4vw, 44px); font-size: 20px; line-height: 1.6; }
+    .bubble p + p { margin-top: 20px; }
+    .bubble .opener { font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.25; }
+    .bubble mark { background: var(--yellow); color: var(--ink); padding: 2px 8px; border-radius: 6px; font-weight: 800; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .bubble .punch { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.25; color: var(--red); margin-top: 28px; }
+    .bubble .small { font-size: 18px; }
+    .bubble .sig { font-family: var(--display); font-weight: 600; font-size: 20px; margin-top: 24px; }
+
+    /* Steps */
+    .steps { padding: 104px 0 64px; }
+    .section-title { font-size: clamp(40px, 5.5vw, 60px); text-align: center; margin-bottom: 56px; }
+    .step-list { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; list-style: none; margin: 0; padding: 0; }
+    .step { flex: 1 1 300px; max-width: 360px; border-radius: 28px; padding: 32px 36px 36px; }
+    .step:nth-child(1) { background: var(--yellow); transform: rotate(-2deg); }
+    .step:nth-child(2) { background: var(--white); border: 4px solid var(--ink); transform: rotate(1.5deg); }
+    .step:nth-child(3) { background: var(--red); color: var(--white); transform: rotate(-1deg); }
+    .step img { width: 200px; height: 200px; margin: 0 auto 20px; }
+    .step .clip { clip-path: circle(39%); transform: scale(1.25); }
+    .step-num { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1; margin-bottom: 8px; }
+    .step:nth-child(2) .step-num { color: var(--red); }
+    .step h3 { font-size: 28px; margin-bottom: 10px; }
+    .shots { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; margin-top: 80px; }
+    .shot { flex: 1 1 440px; min-width: 0; max-width: 540px; margin: 0; }
+    .shot-frame { background: var(--ink); border-radius: 28px; padding: 20px; }
+    .shot-frame img { border-radius: 12px; }
+    .shot:nth-child(1) .shot-frame { transform: rotate(-1.5deg); }
+    .shot:nth-child(2) .shot-frame { transform: rotate(1.5deg); }
+    .shot figcaption { font-family: var(--display); font-weight: 600; font-size: 22px; text-align: center; margin-top: 20px; }
+
+    /* Feature cards */
+    .feature { padding-bottom: 64px; }
+    .card { border-radius: 36px; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+    .card > div { flex: 1 1 380px; min-width: 0; }
+    .card h2 { font-size: clamp(34px, 4.5vw, 48px); margin-bottom: 20px; }
+    .card p + p { margin-top: 16px; }
+    .card-blue { background: var(--blue); color: var(--paper); }
+    .card-white { background: var(--white); }
+    .card .art { flex: 1 1 420px; min-width: 0; }
+    .card .shot-frame { transform: rotate(1.5deg); padding: 18px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; list-style: none; padding: 0; }
+    .tags li { padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 16px; }
+    .tags li:nth-child(1) { background: var(--yellow); }
+    .tags li:nth-child(2) { background: var(--red); color: var(--white); }
+    .tags li:nth-child(3) { background: var(--blue); color: var(--white); }
+
+    /* FAQ (Zettel) */
+    .faq { padding: 48px 0 112px; }
+    .zettel { max-width: 820px; margin: 0 auto; background: #FFFDF5; border: 2px dashed #8A86B5; border-radius: 8px; padding: clamp(24px, 4vw, 40px); transform: rotate(-0.4deg); }
+    .zettel h2 { font-size: clamp(32px, 4vw, 40px); margin-bottom: 20px; }
+    .zettel details { border-top: 2px dashed #D8D4EA; padding: 16px 0; }
+    .zettel details:last-of-type { border-bottom: 2px dashed #D8D4EA; }
+    .zettel summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 22px; list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 44px; }
+    .zettel summary::-webkit-details-marker { display: none; }
+    .zettel summary::after { content: '+'; font-size: 28px; line-height: 1; color: var(--red); flex: none; }
+    .zettel details[open] summary::after { content: '–'; }
+    .zettel details p { margin-top: 10px; font-size: 18px; line-height: 1.6; }
+
+    /* Download */
+    .download { background: var(--yellow); text-align: center; padding: 88px 0 40px; }
+    .download-art { width: 100%; max-width: 720px; margin: 0 auto 40px; border-radius: 32px; }
+    .download h2 { font-size: clamp(52px, 7vw, 72px); margin-bottom: 16px; }
+    .download .lead { font-size: 21px; margin-bottom: 36px; }
+    .coffee { margin-top: 40px; font-size: 18px; }
+    .coffee a { font-weight: 800; }
+    .site-footer { margin-top: 64px; padding-top: 24px; border-top: 2px solid rgba(29,27,76,0.15); font-size: 15px; }
+    .site-footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: center; margin-bottom: 12px; font-weight: 600; }
+    .site-footer p { max-width: 44em; margin: 0 auto; }
+
+    @media (max-width: 640px) {
+      body { font-size: 18px; }
+      .site-nav { gap: 16px; font-size: 16px; }
+      .site-nav .hide-sm { display: none; }
+      .blob-1 { width: 90px; height: 90px; }
+      .blob-2, .blob-3 { display: none; }
+      .story-portrait { flex-basis: 140px; width: 140px; height: 140px; }
+      .shot-frame, .step, .card .shot-frame, .zettel { transform: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn { transition: none; }
     }
   </style>
 </head>
 <body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
 
-<!-- Nav -->
-<nav>
-  <a href="#" class="nav-logo">
-    <svg class="logo-mark" width="36" height="36" viewBox="0 0 512 512" fill="none">
-        <rect width="512" height="512" rx="80" fill="#c4935a"/>
-        <rect x="32" y="50" width="448" height="420" rx="20" fill="#f5edd4"/>
-        <circle cx="186" cy="250" r="120" fill="#e8dfc6"/>
-        <g fill="#3d3225" opacity="0.6">
-          <circle cx="136" cy="200" r="8"/><circle cx="176" cy="200" r="8"/><circle cx="216" cy="200" r="8"/><circle cx="256" cy="200" r="8"/>
-          <circle cx="116" cy="240" r="8"/><circle cx="156" cy="240" r="8"/><circle cx="196" cy="240" r="8"/><circle cx="236" cy="240" r="8"/><circle cx="276" cy="240" r="8"/>
-          <circle cx="136" cy="280" r="8"/><circle cx="176" cy="280" r="8"/><circle cx="216" cy="280" r="8"/><circle cx="256" cy="280" r="8"/>
-        </g>
-        <circle cx="358" cy="150" r="24" fill="#e53935"/>
-        <circle cx="408" cy="150" r="24" fill="#1e88e5"/>
-        <circle cx="458" cy="150" r="24" fill="#43a047"/>
-        <circle cx="358" cy="220" r="24" fill="#fdd835"/>
-        <circle cx="408" cy="220" r="24" fill="#00bcd4"/>
-        <circle cx="458" cy="220" r="24" fill="#81d4fa"/>
-        <circle cx="358" cy="290" r="24" fill="#ff7043"/>
-        <circle cx="408" cy="290" r="24" fill="#2e7d32"/>
-        <circle cx="458" cy="290" r="24" fill="#8b5cf6"/>
-      </svg>
-    <span class="logo-text">Ladebert</span>
+<header class="wrap site-header">
+  <a href="/" class="brand" aria-label="Ladebert Startseite">
+    <img src="/apple-touch-icon.png" alt="" width="48" height="48">
+    <span>Ladebert</span>
   </a>
-  <div class="nav-right">
-    <a href="https://buymeacoffee.com/elpeyotl" class="btn-coffee" target="_blank">
-      Kaffee spendieren
-    </a>
-  </div>
-</nav>
+  <nav class="site-nav" aria-label="Hauptnavigation">
+    <a href="#so-gehts" class="hide-sm">So geht's</a>
+    <a href="#fragen" class="hide-sm">Fragen</a>
+    <a href="#download" class="btn btn-ink">Gratis laden</a>
+  </nav>
+</header>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-left">
-    <div class="hero-eyebrow">
-      Fur Horbert-Eltern
-    </div>
-    <h1 class="hero-title">
-      Musik laden.<br>
-      <em>Ohne Streaming.<br>Ohne Display.</em>
-    </h1>
-    <p class="hero-desc">
-      Ladebert lädt YouTube-Audio als MP3 direkt auf deine Hörbert SD-Karte –
-      mit Spotify-Import und einem einfachen Slot-Manager für alle 9 Hörbert-Tasten.
-    </p>
-    <div class="hero-actions">
-      <a href="https://github.com/elpeyotl/ladebert/releases/latest/download/Ladebert-macOS.dmg" class="btn-download">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        Für macOS laden
-      </a>
-      <a href="https://github.com/elpeyotl/ladebert/releases/latest" class="btn-download win-download" style="background: rgba(0,120,215,0.15); color: #60a5fa;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-        Für Windows laden
-      </a>
-      <a href="https://buymeacoffee.com/elpeyotl" target="_blank" class="btn-coffee">
-        Kaffee spendieren
-      </a>
-    </div>
-    <p class="hero-note">macOS · Windows · Gratis · Open Source</p>
-    <p class="hero-note" style="margin-top: 8px;">
-      <strong style="color: var(--amber);">Beim ersten Start:</strong>
-      <strong style="color: var(--text);">Rechtsklick</strong> auf die App → <strong style="color: var(--text);">«Öffnen»</strong> → nochmals <strong style="color: var(--text);">«Öffnen»</strong> bestätigen. Danach startet sie immer normal.
-    </p>
-  </div>
+<main id="main">
 
-  <div class="hero-visual">
-    <!-- Screenshot: YouTube search -->
-    <img src="screenshots/youtube.png" alt="Ladebert YouTube-Suche" class="hero-screenshot" />
-    <div class="floating-badge">
-      <span>9</span>
-      Hörbert-Slots
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="blob blob-1" aria-hidden="true"></div>
+    <div class="blob blob-2" aria-hidden="true"></div>
+    <div class="blob blob-3" aria-hidden="true"></div>
+    <h1 id="hero-title">Hörspiele rauf. Bildschirm aus.</h1>
+    <svg class="squiggle" aria-hidden="true" width="320" height="24" viewBox="0 0 320 24"><path d="M4 16 C 40 4, 70 22, 110 12 S 180 4, 220 14 S 290 20, 316 8" fill="none" stroke="#C7381F" stroke-width="6" stroke-linecap="round"/></svg>
+    <p class="lead">Ladebert lädt Geschichten, Kinderlieder und Spotify-Playlists als MP3 auf die SD-Karte vom Hörbert. Und auf jeden anderen Kinder-Player, der ohne Display auskommt, zum Beispiel den Kreativ-Tonie.</p>
+    <div class="btn-row">
+      <a href="https://github.com/elpeyotl/ladebert/releases/latest/download/Ladebert-macOS.dmg" class="btn btn-red">Für macOS laden</a>
+      <a href="https://github.com/elpeyotl/ladebert/releases/latest" class="btn btn-blue win-download">Für Windows laden</a>
     </div>
-  </div>
-</section>
+    <p class="hero-meta">Gratis · Open Source · Für Mac mit Apple-Chip und Windows</p>
+    <img class="hero-art" src="/img/hero-1400.webp" srcset="/img/hero-800.webp 800w, /img/hero-1400.webp 1400w, /img/hero-2200.webp 2200w" sizes="(max-width: 1180px) 100vw, 1100px" width="1400" height="939" fetchpriority="high" alt="Illustration: Ein Kind sitzt mit geschlossenen Augen auf dem Teppich und hört Musik aus einer kleinen Holzbox mit bunten Tasten">
+  </section>
 
-<!-- Screenshots -->
-<section class="screenshots">
-  <div class="section-eyebrow">Die App</div>
-  <h2 class="section-title">Alles auf einen Blick</h2>
-  <div class="screenshots-grid">
-    <div class="screenshot-card reveal">
-      <img src="screenshots/hoerbert.png" alt="Hörbert Manager mit 9 Slots" />
-      <div class="screenshot-label">Hörbert Manager – 9 Slots, SD-Karte, Drag & Drop</div>
-    </div>
-    <div class="screenshot-card reveal">
-      <img src="screenshots/spotify.png" alt="Spotify Import" />
-      <div class="screenshot-label">Spotify – Playlists importieren und laden</div>
-    </div>
-    <div class="screenshot-card reveal">
-      <img src="screenshots/settings.png" alt="Einstellungen" />
-      <div class="screenshot-label">Einstellungen – Format, Sprache, Download-Ordner</div>
-    </div>
-    <div class="screenshot-card reveal">
-      <img src="screenshots/youtube.png" alt="YouTube Suche mit Kategorien" />
-      <div class="screenshot-label">YouTube – Kategorien, Filter, Batch-Download</div>
-    </div>
-  </div>
-</section>
-
-<!-- Story -->
-<section class="story">
-  <div class="story-inner">
-    <div class="story-label">Warum Ladebert existiert</div>
-    <p class="story-text">
-      Mein Sohn hat einen <strong>Hörbert</strong>. Kein Display, keine App, keine Ablenkung –
-      einfach neun Tasten und Geschichten. Das beste Kindergerät das ich kenne.
-      <br><br>
-      Anfangs haben wir MP3s gekauft – Amazon, Ex Libris. Dann CDs gerippt.
-      Aber <em>CD-Laufwerke gibt es kaum noch</em>, und MP3s zum Kaufen sind
-      praktisch verschwunden. Streaming bleibt – aber dann hängt dein Kind
-      wieder am Tablet.
-      <br><br>
-      Also habe ich <strong>Ladebert gebaut</strong>.
-      Eine einfache App, die den Hörbert wieder nutzbar macht.
-    </p>
-    <div class="story-author">
-      <div class="author-avatar">C</div>
-      <div>
-        <div class="author-name">Chris, Zürich</div>
-        <div class="author-info">Vater, Entwickler, Hörbert-Fan</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Features -->
-<section class="features">
-  <div class="section-eyebrow">Was Ladebert kann</div>
-  <h2 class="section-title">Alles was du für den Hörbert brauchst</h2>
-  <div class="features-grid">
-    <div class="feature-card reveal">
-      <div class="feature-icon">🎵</div>
-      <h3 class="feature-title">YouTube laden</h3>
-      <p class="feature-desc">
-        Suche direkt in der App nach Songs, Hörspielen oder Kinderliedern.
-        Einzelne Tracks oder ganze Playlists – als MP3 oder AAC, beste Qualität.
-      </p>
-    </div>
-    <div class="feature-card reveal">
-      <div class="feature-icon">🟢</div>
-      <h3 class="feature-title">Spotify Import</h3>
-      <p class="feature-desc">
-        Verbinde dein Spotify-Konto und importiere Playlists direkt.
-        Ladebert findet die passenden YouTube-Tracks automatisch.
-      </p>
-    </div>
-    <div class="feature-card reveal">
-      <div class="feature-icon">🎒</div>
-      <h3 class="feature-title">Hörbert Manager</h3>
-      <p class="feature-desc">
-        Ziehe MP3s per Drag & Drop auf die Slots 1–9.
-        Dann direkt auf die SD-Karte schreiben – fertig.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- How it works -->
-<section class="how">
-  <div class="how-inner">
-    <div class="section-eyebrow">So funktioniert es</div>
-    <h2 class="section-title">In vier Schritten bereit</h2>
-    <div class="steps">
-      <div class="step reveal">
-        <div class="step-num">1</div>
-        <h3 class="step-title">Ladebert starten</h3>
-        <p class="step-desc">App herunterladen, yt-dlp via Homebrew installieren, fertig.</p>
-      </div>
-      <div class="step reveal">
-        <div class="step-num">2</div>
-        <h3 class="step-title">Suchen oder importieren</h3>
-        <p class="step-desc">YouTube-Suche oder Spotify-Playlist – du wählst was passt.</p>
-      </div>
-      <div class="step reveal">
-        <div class="step-num">3</div>
-        <h3 class="step-title">Slots zuweisen</h3>
-        <p class="step-desc">MP3s per Drag & Drop den 9 Hörbert-Tasten zuweisen.</p>
-      </div>
-      <div class="step reveal">
-        <div class="step-num">4</div>
-        <h3 class="step-title">Auf SD-Karte schreiben</h3>
-        <p class="step-desc">Einen Klick und alle Dateien landen in der richtigen Ordnerstruktur.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Legal note -->
-<section class="legal">
-  <div class="legal-card reveal">
-    <div class="legal-icon">&#9878;&#65039;</div>
-    <div>
-      <h3 class="legal-title">Ein Wort zur Rechtslage</h3>
-      <p class="legal-text">
-        Ladebert lädt urheberrechtlich geschützte Inhalte herunter. Das bewegt sich in einer <strong>rechtlichen Grauzone</strong>.
-        Ich biete die App gratis an und verdiene nichts daran – auch weil ich es so nicht könnte.
-        <br><br>
-        Was mich dazu gebracht hat: <strong>Es gibt schlicht keine legale Alternative mehr.</strong>
-        MP3-Shops haben geschlossen. CD-Laufwerke sind verschwunden. Streaming erfordert ein Display.
-        Wer seinem Kind einen Hörbert geben will ohne Smartphone, hat heute keine andere Wahl.
-        <br><br>
-        Nutze Ladebert auf eigene Verantwortung. Und wenn du kannst, <strong>kaufe die Inhalte die du schätzt</strong>
-        direkt beim Autor oder Label – wenn es eine Möglichkeit gibt.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- Changelog -->
-<section class="changelog">
-  <div class="changelog-inner">
-    <div class="section-eyebrow">Changelog</div>
-    <h2 class="section-title">Was ist neu?</h2>
-
-    <div class="changelog-entry reveal">
-      <div class="changelog-version">
-        <span class="version-badge">v1.0.0</span>
-        <span class="version-date">29. März 2026</span>
-      </div>
-      <div class="changelog-content">
-        <p class="changelog-summary">Erster Release der Ladebert App.</p>
-        <div class="changelog-details">
-          <div class="changelog-group">
-            <h4>YouTube</h4>
-            <ul>
-              <li>Suche nach Songs, Hörspielen und Kindercontent</li>
-              <li>Kategorie-Chips: Hörspiel, Kinderlieder, Gute-Nacht, Märchen, Wissen</li>
-              <li>Dauer-Filter und Suchsprache</li>
-              <li>URL/Playlist-Modus, Pagination, Batch-Download</li>
-              <li>Automatische Ordner-Organisation nach Kategorie</li>
-            </ul>
-          </div>
-          <div class="changelog-group">
-            <h4>Spotify</h4>
-            <ul>
-              <li>OAuth PKCE Verbindung</li>
-              <li>Playlist-Import und Download über YouTube-Suche</li>
-            </ul>
-          </div>
-          <div class="changelog-group">
-            <h4>Hörbert Manager</h4>
-            <ul>
-              <li>9-Slot System mit Drag & Drop</li>
-              <li>SD-Karte lesen, beschreiben und auswerfen</li>
-              <li>Automatische WAV-Konvertierung</li>
-              <li>Speicherplatz-Anzeige</li>
-            </ul>
-          </div>
-          <div class="changelog-group">
-            <h4>Downloads</h4>
-            <ul>
-              <li>Formate: Original, MP3, AAC</li>
-              <li>Download abbrechen, Duplikate überspringen</li>
-              <li>Fortschrittsanzeige mit Speed und ETA</li>
-            </ul>
-          </div>
+  <section class="story" aria-labelledby="story-title">
+    <div class="wrap narrow">
+      <h2 id="story-title">Warum ich Ladebert gebaut habe</h2>
+      <div class="story-row">
+        <img class="story-portrait" src="/img/chris-400.webp" width="180" height="180" loading="lazy" alt="Gezeichnetes Porträt von Chris, dem Entwickler von Ladebert">
+        <div class="bubble">
+          <p class="opener">Bei uns zu Hause steht seit Jahren ein Hörbert.</p>
+          <p>Neun bunte Tasten, kein Display, keine App. Mein Sohn drückt, und eine Geschichte läuft. Für mich ist das bis heute das beste Kindergerät, das es gibt.</p>
+          <p>Am Anfang war Nachschub kein Thema: MP3s bei Amazon oder Ex Libris kaufen, ein paar CDs rippen. Heute? Die MP3-Shops sind zu. Und einen Computer mit CD-Laufwerk hat kaum noch jemand.</p>
+          <p><mark>Bleibt Streaming. Und damit wieder ein Bildschirm.</mark></p>
+          <p>Mein Sohn will inzwischen seine Spotify-Playlists hören, am liebsten auf dem Handy. Nur ist Spotify längst nicht mehr nur Musik: Überall laufen Videos, es fühlt sich immer mehr an wie TikTok. Genau das wollte ich ihm nicht in die Hand drücken.</p>
+          <p>Also habe ich getan, was ich als Entwickler kann: eine kleine App gebaut, die Hörspiele und Playlists wieder auf die SD-Karte bringt.</p>
+          <p class="punch">Der Hörbert bleibt im Kinderzimmer. Das Handy bleibt in der Tasche.</p>
+          <p class="small">Ladebert ist gratis und Open Source. Ich nutze es selbst, und vielleicht hilft es auch euch.</p>
+          <p class="sig">Chris, Papa aus Zürich</p>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- CTA -->
-<section class="cta" id="download">
-  <h2 class="cta-title">Bereit für den<br>perfekten Hörbert?</h2>
-  <p class="cta-sub">Gratis. Open Source. Für macOS und Windows.</p>
-  <div class="cta-actions">
-    <a href="https://github.com/elpeyotl/ladebert/releases/latest/download/Ladebert-macOS.dmg" class="btn-download-large">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-      macOS herunterladen
-    </a>
-    <a href="https://github.com/elpeyotl/ladebert/releases/latest" class="btn-download-large win-download" style="background: rgba(0,120,215,0.15); color: #60a5fa;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-      Windows herunterladen
-    </a>
-    <a href="https://buymeacoffee.com/elpeyotl" target="_blank" class="btn-coffee-large">
-      Kaffee spendieren – danke!
-    </a>
-  </div>
-</section>
+  <section id="so-gehts" class="wrap steps" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="section-title">In drei Schritten</h2>
+    <ol class="step-list">
+      <li class="step">
+        <img class="clip" src="/img/step-1-440.webp" width="200" height="200" loading="lazy" alt="">
+        <div class="step-num" aria-hidden="true">1</div>
+        <h3>Aussuchen</h3>
+        <p>Auf YouTube nach Hörspielen, Liedern und Geschichten suchen oder eine Spotify-Playlist holen.</p>
+      </li>
+      <li class="step">
+        <img src="/img/step-2-440.webp" width="200" height="200" loading="lazy" alt="">
+        <div class="step-num" aria-hidden="true">2</div>
+        <h3>Auf Tasten legen</h3>
+        <p>Die Titel per Drag &amp; Drop auf die neun Hörbert-Tasten ziehen.</p>
+      </li>
+      <li class="step">
+        <img class="clip" src="/img/step-3-440.webp" width="200" height="200" loading="lazy" alt="">
+        <div class="step-num" aria-hidden="true">3</div>
+        <h3>Karte rein</h3>
+        <p>Ein Klick schreibt alles in der richtigen Ordnerstruktur auf die SD-Karte. Fertig.</p>
+      </li>
+    </ol>
+    <div class="shots">
+      <figure class="shot">
+        <div class="shot-frame"><img src="/img/app-search-1100.webp" srcset="/img/app-search-600.webp 600w, /img/app-search-1100.webp 1100w" sizes="(max-width: 600px) 100vw, 500px" width="1100" height="732" loading="lazy" alt="Ladebert: YouTube-Suche nach Kinderliedern mit Kategorien wie Hörspiel und Gute-Nacht"></div>
+        <figcaption>Suchen: Hörspiele, Lieder, Gute-Nacht</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="shot-frame"><img src="/img/app-hoerbert-1100.webp" srcset="/img/app-hoerbert-600.webp 600w, /img/app-hoerbert-1100.webp 1100w" sizes="(max-width: 600px) 100vw, 500px" width="1100" height="732" loading="lazy" alt="Ladebert: Hörbert-Manager mit den neun Tasten und der SD-Karte"></div>
+        <figcaption>Verteilen: neun Tasten, ein Klick</figcaption>
+      </figure>
+    </div>
+  </section>
 
-<!-- Footer -->
-<footer>
-  <div class="footer-logo">Ladebert</div>
-  <div class="footer-links">
-    <a href="https://github.com/elpeyotl/ladebert" target="_blank">GitHub</a>
-    <a href="https://buymeacoffee.com/elpeyotl" target="_blank">Buy me a coffee</a>
-    <a href="mailto:">Kontakt</a>
-  </div>
-</footer>
+  <section class="wrap feature" aria-labelledby="spotify-title">
+    <div class="card card-blue">
+      <div>
+        <h2 id="spotify-title">Eure Spotify-Playlists, ganz ohne Handy</h2>
+        <p>Die Lieblingslieder sind schon in einer Playlist? Spotify verbinden, Playlist auswählen, und Ladebert sucht die passenden Titel und lädt sie als MP3.</p>
+        <p>So landet die Auto-Playlist auf einer Hörbert-Taste, und das Handy bleibt in der Tasche.</p>
+      </div>
+      <div class="art">
+        <div class="shot-frame"><img src="/img/app-spotify-1100.webp" srcset="/img/app-spotify-600.webp 600w, /img/app-spotify-1100.webp 1100w" sizes="(max-width: 600px) 100vw, 480px" width="1100" height="732" loading="lazy" alt="Ladebert: Spotify verbinden und Playlists importieren"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap feature" aria-labelledby="tonie-title">
+    <div class="card card-white">
+      <div>
+        <h2 id="tonie-title">Klappt auch mit dem Kreativ-Tonie</h2>
+        <p>Ladebert ist für den Hörbert gemacht, aber MP3s braucht jeder Player ohne Display. Beim Kreativ-Tonie lädst du die Dateien danach über die mytonies-App hoch.</p>
+        <ul class="tags" aria-label="Passende Player">
+          <li>Hörbert</li>
+          <li>Kreativ-Tonie</li>
+          <li>jeder MP3-Player</li>
+        </ul>
+      </div>
+      <img class="art" src="/img/players-1100.webp" srcset="/img/players-600.webp 600w, /img/players-1100.webp 1100w" sizes="(max-width: 600px) 100vw, 500px" width="1100" height="821" loading="lazy" alt="Illustration: drei Kinder-Player nebeneinander, eine Holzbox mit Tasten, ein Stoffwürfel und ein runder MP3-Player">
+    </div>
+  </section>
+
+  <section id="fragen" class="wrap faq" aria-labelledby="faq-title">
+    <div class="zettel">
+      <h2 id="faq-title">Fragen, die ich oft bekomme</h2>
+      <details>
+        <summary>Wie bekomme ich neue MP3s auf den Hörbert?</summary>
+        <p>Mit Ladebert suchst du Hörspiele und Lieder auf YouTube oder importierst eine Spotify-Playlist. Dann ziehst du die Titel auf die neun Hörbert-Tasten, und ein Klick schreibt alles in der richtigen Ordnerstruktur auf die SD-Karte. Die Umwandlung ins passende Format macht Ladebert automatisch.</p>
+      </details>
+      <details>
+        <summary>Funktioniert Ladebert mit der Toniebox?</summary>
+        <p>Ja, für den Kreativ-Tonie. Ladebert lädt die MP3s auf deinen Computer, hochladen tust du sie danach wie gewohnt über die mytonies-App oder die mytonies-Website. Direkt auf die Toniebox schreibt Ladebert nicht. Die MP3s funktionieren auch mit jedem anderen Player, der MP3s abspielt.</p>
+      </details>
+      <details>
+        <summary>Kostet Ladebert etwas? Brauche ich ein Konto?</summary>
+        <p>Nein. Ladebert ist gratis und Open Source, und es braucht kein Konto. Nur für den Import von Spotify-Playlists meldest du dich bei Spotify an.</p>
+      </details>
+      <details>
+        <summary>Für welche Computer gibt es Ladebert?</summary>
+        <p>Für Macs mit Apple-Chip (M1 oder neuer) und für Windows-PCs. Alles, was zum Laden und Umwandeln nötig ist, ist bereits in der App enthalten.</p>
+      </details>
+      <details>
+        <summary>Mein Mac warnt beim ersten Öffnen. Was tun?</summary>
+        <p>Falls macOS meldet, dass Ladebert nicht überprüft werden konnte: Öffne die Systemeinstellungen, gehe zu Datenschutz &amp; Sicherheit und klicke bei Ladebert auf «Dennoch öffnen». Danach startet die App normal.</p>
+      </details>
+      <details>
+        <summary>Ist das legal?</summary>
+        <p>Ehrlich gesagt: Es ist eine Grauzone. Ladebert kann auch urheberrechtlich geschützte Inhalte herunterladen. Ich verdiene nichts daran. Nutze Ladebert auf eigene Verantwortung, und kauf die Hörspiele, die ihr liebt, direkt beim Verlag oder Label, wo immer das geht.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="download" class="download" aria-labelledby="download-title">
+    <div class="wrap narrow">
+      <img class="download-art" src="/img/dance-1440.webp" srcset="/img/dance-800.webp 800w, /img/dance-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 720px" width="1440" height="966" loading="lazy" alt="Illustration: Ein Kind tanzt fröhlich zwischen bunten Musiknoten">
+      <h2 id="download-title">Los geht's!</h2>
+      <p class="lead">Gratis und Open Source. Für Mac mit Apple-Chip und Windows.</p>
+      <div class="btn-row">
+        <a href="https://github.com/elpeyotl/ladebert/releases/latest/download/Ladebert-macOS.dmg" class="btn btn-red">Für macOS laden</a>
+        <a href="https://github.com/elpeyotl/ladebert/releases/latest" class="btn btn-blue win-download">Für Windows laden</a>
+      </div>
+      <p class="coffee">Gefällt's euch? <a href="https://buymeacoffee.com/elpeyotl" target="_blank" rel="noopener">Spendier mir einen Kaffee</a></p>
+
+      <footer class="site-footer">
+        <nav aria-label="Weitere Links">
+          <a href="https://github.com/elpeyotl/ladebert" target="_blank" rel="noopener">Quellcode auf GitHub</a>
+          <a href="https://github.com/elpeyotl/ladebert/issues" target="_blank" rel="noopener">Fehler melden &amp; Kontakt</a>
+          <a href="https://github.com/elpeyotl/ladebert/releases" target="_blank" rel="noopener">Alle Versionen</a>
+        </nav>
+        <p>Ladebert ist ein unabhängiges Open-Source-Projekt aus Zürich und steht in keiner Verbindung zu hörbert oder tonies. Die Markennamen gehören ihren jeweiligen Inhabern.</p>
+      </footer>
+    </div>
+  </section>
+
+</main>
 
 <script>
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => entry.target.classList.add('visible'), i * 80)
-        observer.unobserve(entry.target)
+  fetch('https://api.github.com/repos/elpeyotl/ladebert/releases/latest')
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var exe = (data.assets || []).find(function (a) { return a.name.endsWith('-setup.exe'); });
+      if (exe) {
+        document.querySelectorAll('.win-download').forEach(function (el) { el.href = exe.browser_download_url; });
       }
     })
-  }, { threshold: 0.15 })
-
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el))
-</script>
-
-<script>
-fetch('https://api.github.com/repos/elpeyotl/ladebert/releases/latest')
-  .then(r => r.json())
-  .then(data => {
-    const exe = (data.assets || []).find(a => a.name.endsWith('-setup.exe'));
-    if (exe) {
-      document.querySelectorAll('.win-download').forEach(el => {
-        el.href = exe.browser_download_url;
-      });
-    }
-  })
-  .catch(() => {});
+    .catch(function () {});
 </script>
 
 <!-- Vercel Web Analytics -->
