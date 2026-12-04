@@ -66,16 +66,58 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npm run tauri build -- --target aarch64-apple-darwin
 
-      # Notarization skipped — Apple's notary service is unreliable in CI.
-      # App is still signed with Developer ID. Users may need to right-click → Open on first launch.
-
-      - name: Create DMG
+      - name: Create & sign DMG
+        env:
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: |
           DMG_OUT="src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/Ladebert-macOS.dmg"
+          mkdir -p "$(dirname "$DMG_OUT")"
           rm -f "$DMG_OUT"
           hdiutil create -volname "Ladebert" \
             -srcfolder "src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Ladebert.app" \
             -ov -format UDZO "$DMG_OUT"
+          codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$DMG_OUT"
+
+      # Notarize the DMG (covers the app inside) and staple the ticket, so Gatekeeper
+      # no longer blocks the first launch. Apple's notary service is sometimes flaky,
+      # so the submission is retried. Skipped if the APPLE_ID secret is not set.
+      - name: Notarize & staple DMG
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$APPLE_ID" ]; then
+            echo "::warning::APPLE_ID not set — skipping notarization. macOS will block the first launch."
+            exit 0
+          fi
+          DMG_OUT="src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/Ladebert-macOS.dmg"
+          for attempt in 1 2 3; do
+            echo "Notarization attempt $attempt"
+            if xcrun notarytool submit "$DMG_OUT" \
+                --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" \
+                --wait --timeout 30m --output-format json > notary.json; then
+              cat notary.json
+              STATUS=$(python3 -c 'import json; print(json.load(open("notary.json"))["status"])')
+              if [ "$STATUS" = "Accepted" ]; then
+                xcrun stapler staple "$DMG_OUT"
+                xcrun stapler validate "$DMG_OUT"
+                exit 0
+              fi
+              if [ "$STATUS" = "Invalid" ]; then
+                ID=$(python3 -c 'import json; print(json.load(open("notary.json"))["id"])')
+                xcrun notarytool log "$ID" \
+                  --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID"
+                echo "::error::Apple rejected the DMG (see log above)."
+                exit 1
+              fi
+            else
+              cat notary.json 2>/dev/null || true
+            fi
+            sleep 60
+          done
+          echo "::error::Notarization failed after 3 attempts."
+          exit 1
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
