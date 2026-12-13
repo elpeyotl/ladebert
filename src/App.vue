@@ -200,6 +200,15 @@
               </div>
               <span class="form-hint">Wird automatisch an YouTube-Suchen angehängt, damit Ergebnisse in der richtigen Sprache erscheinen.</span>
             </label>
+            <label class="form-group">
+              <span class="form-label">Spotify Client ID</span>
+              <input class="input" v-model.trim="settings.spotifyClientId" placeholder="Leer lassen für die Standard-App" spellcheck="false" />
+              <span class="form-hint">
+                Optional: Client ID einer eigenen App von developer.spotify.com/dashboard
+                (Redirect URI: http://127.0.0.1:8888/callback). Nötig, wenn die Standard-App
+                deinen Account nicht freigeschaltet hat. Nach einer Änderung neu mit Spotify verbinden.
+              </span>
+            </label>
           </div>
           <div class="modal-footer">
             <button class="btn btn-primary" @click="saveSettings">Speichern</button>
@@ -258,6 +267,7 @@ const settings = reactive({
   downloadDir: localStorage.getItem('downloadDir') || '',
   format: (localStorage.getItem('format') as 'mp3' | 'aac' | 'original') || 'original',
   language: (localStorage.getItem('language') ?? 'deutsch') as string,
+  spotifyClientId: localStorage.getItem('spotifyClientId') || '',
 })
 
 async function pickDownloadDir() {
@@ -269,6 +279,7 @@ function saveSettings() {
   localStorage.setItem('downloadDir', settings.downloadDir)
   localStorage.setItem('format', settings.format)
   localStorage.setItem('language', settings.language)
+  localStorage.setItem('spotifyClientId', settings.spotifyClientId)
   showSettings.value = false
 }
 
