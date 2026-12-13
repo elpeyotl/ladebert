@@ -56,6 +56,10 @@
         <div v-if="loadingPlaylists" class="loading-rows">
           <div v-for="i in 5" :key="i" class="skeleton-row" />
         </div>
+        <div v-else-if="playlistError" class="playlist-error">
+          <p>{{ playlistError }}</p>
+          <button class="btn btn-ghost" @click="loadPlaylists">Erneut versuchen</button>
+        </div>
         <div v-else class="playlists-list">
           <button
             v-for="pl in filteredPlaylists"
@@ -172,7 +176,10 @@ const downloading = ref(false)
 const downloadLog = ref<string[]>([])
 const playlistSearch = ref('')
 
-const clientId = ref(import.meta.env.VITE_SPOTIFY_CLIENT_ID || 'd15bf3b0963546a1bf129f2704a204f9')
+const DEFAULT_CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID || 'd15bf3b0963546a1bf129f2704a204f9'
+// A Client ID entered in the settings overrides the bundled default app
+const clientId = computed(() => (settings.spotifyClientId || '').trim() || DEFAULT_CLIENT_ID)
+const playlistError = ref('')
 
 const filteredPlaylists = computed(() => {
   const q = playlistSearch.value.toLowerCase().trim()
@@ -298,38 +305,58 @@ async function refreshAccessToken(): Promise<boolean> {
   return false
 }
 
-async function loadPlaylists() {
-  loadingPlaylists.value = true
-  let res = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', {
+async function fetchPlaylists() {
+  return fetch('https://api.spotify.com/v1/me/playlists?limit=50', {
     headers: { Authorization: `Bearer ${accessToken.value}` },
   })
+}
 
-  // Token abgelaufen — refreshen und nochmal versuchen
-  if (res.status === 401) {
-    const refreshed = await refreshAccessToken()
-    if (refreshed) {
-      res = await fetch('https://api.spotify.com/v1/me/playlists?limit=50', {
-        headers: { Authorization: `Bearer ${accessToken.value}` },
-      })
-    } else {
-      disconnect()
-      loadingPlaylists.value = false
+async function loadPlaylists() {
+  loadingPlaylists.value = true
+  playlistError.value = ''
+  try {
+    let res = await fetchPlaylists()
+
+    // Token expired: refresh and retry once
+    if (res.status === 401) {
+      if (await refreshAccessToken()) {
+        res = await fetchPlaylists()
+      } else {
+        disconnect()
+        return
+      }
+    }
+
+    if (!res.ok) {
+      // Spotify may answer with plain text (e.g. for users not on a
+      // development-mode app's allowlist), so do not assume JSON here
+      const body = (await res.text()).trim()
+      console.error('Spotify playlists request failed:', res.status, body)
+      playlistError.value = res.status === 403
+        ? 'Spotify verweigert den Zugriff (403). Wahrscheinlich ist dein Account für diese Spotify-App nicht freigeschaltet. ' +
+          'Trage in den Einstellungen die Client ID deiner eigenen Spotify-App ein und verbinde dich neu.'
+        : `Playlists konnten nicht geladen werden (HTTP ${res.status}).`
+      if (body) playlistError.value += ` Antwort: ${body.slice(0, 200)}`
       return
     }
-  }
 
-  const data = await res.json()
-  playlists.value = (data.items || [])
-    .filter((p: any) => p && p.id)
-    .map((p: any) => ({
-      id: p.id,
-      name: p.name || 'Unbenannt',
-      tracks: p.items?.total ?? p.tracks?.total ?? 0,
-      tracksHref: p.items?.href || p.tracks?.href || '',
-      image: p.images?.[0]?.url || '',
-      spotifyUrl: p.external_urls?.spotify || '',
-    }))
-  loadingPlaylists.value = false
+    const data = await res.json()
+    playlists.value = (data.items || [])
+      .filter((p: any) => p && p.id)
+      .map((p: any) => ({
+        id: p.id,
+        name: p.name || 'Unbenannt',
+        tracks: p.items?.total ?? p.tracks?.total ?? 0,
+        tracksHref: p.items?.href || p.tracks?.href || '',
+        image: p.images?.[0]?.url || '',
+        spotifyUrl: p.external_urls?.spotify || '',
+      }))
+  } catch (e) {
+    console.error('Loading playlists failed:', e)
+    playlistError.value = `Playlists konnten nicht geladen werden: ${e}`
+  } finally {
+    loadingPlaylists.value = false
+  }
 }
 
 async function selectPlaylist(pl: any) {
@@ -396,6 +423,7 @@ function disconnect() {
   localStorage.removeItem('spotify_refresh')
   isConnected.value = false
   playlists.value = []
+  playlistError.value = ''
   selectedPlaylist.value = null
 }
 
@@ -550,6 +578,16 @@ onMounted(() => {
 }
 
 .playlists-list { display: flex; flex-direction: column; gap: 2px; }
+.playlist-error {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #f87171;
+  word-break: break-word;
+}
 
 .playlist-item {
   display: flex;
