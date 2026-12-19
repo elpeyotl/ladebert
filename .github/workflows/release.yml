@@ -34,16 +34,17 @@ jobs:
           curl -L -o src-tauri/binaries/yt-dlp-aarch64-apple-darwin https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
           chmod +x src-tauri/binaries/yt-dlp-aarch64-apple-darwin
           cp src-tauri/binaries/yt-dlp-aarch64-apple-darwin src-tauri/binaries/yt-dlp-x86_64-apple-darwin
-          curl -L -o src-tauri/binaries/ffmpeg-aarch64-apple-darwin https://evermeet.cx/ffmpeg/getrelease/ffmpeg/zip
-          # evermeet provides a zip, extract it
+          # Native Apple-Silicon build (evermeet.cx only ships Intel builds and
+          # once returned an error text instead of a zip, which got bundled as "ffmpeg")
           cd src-tauri/binaries
-          if file ffmpeg-aarch64-apple-darwin | grep -q "Zip"; then
-            mv ffmpeg-aarch64-apple-darwin ffmpeg.zip
-            unzip -o ffmpeg.zip
-            mv ffmpeg ffmpeg-aarch64-apple-darwin
-            rm -f ffmpeg.zip
-          fi
+          curl -fL --retry 3 -o ffmpeg.zip https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip
+          unzip -o ffmpeg.zip
+          mv ffmpeg ffmpeg-aarch64-apple-darwin
+          rm -f ffmpeg.zip
           chmod +x ffmpeg-aarch64-apple-darwin
+          # Fail the build if this is not a real arm64 binary that runs
+          file ffmpeg-aarch64-apple-darwin | grep -q "Mach-O 64-bit executable arm64"
+          ./ffmpeg-aarch64-apple-darwin -version | head -1
           cp ffmpeg-aarch64-apple-darwin ffmpeg-x86_64-apple-darwin
 
       - name: Import Apple certificates

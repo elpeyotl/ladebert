@@ -1,6 +1,6 @@
 [package]
 name = "ladebert"
-version = "1.8.2"
+version = "1.8.3"
 description = "Ladebert - YouTube & Spotify to MP3 für Hörbert"
 authors = []
 license = ""
